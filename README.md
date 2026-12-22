@@ -13,7 +13,7 @@ Additional Python packages such as `netCDF4` and `xarray` are recommended (thoug
 
 ## Main features
 
-- Parallelization is performed on a **yearly basis**.
+- Requests are sent to the CDS one at a time with `parallel_requests: False`, as [asked by ECMWF](https://forum.ecmwf.int/t/data-stores-service-protection-measures-affecting-data-downloads-and-account-access-cds-ads-ewds-ecds/15481) since October 2026. The conversion to NetCDF always runs in parallel.
 - Post-processing converts the downloaded GRIB files to NetCDF format.
 - For monthly data, the script can merge files and optionally align the time axis.
 - For hourly data, daily mean files are optionally generated.
@@ -78,6 +78,7 @@ the **command-line argument takes precedence.**
 | `area`               | `str`/`list[float]` | Geographic area for download. Either **`'global'`** or a list of coordinates `[North, West, South, East]`, e.g., `[65, -15, 25, 45]`. |
 | `nprocs`             | `int`               | Number of parallel processes.                                                      |
 | `download_request`   | `str`               | Chunking mode for retrieval. Options: **`'yearly'`**, **`'monthly'`**.             |
+| `parallel_requests`  | `bool`              | If **`True`**, sends the requests of all the blocks in parallel; if **`False`**, one at a time. Keep **`False`**: ECMWF may suspend the accounts that send parallel requests. |
 | `do_retrieve`        | `bool`              | If **`True`**, performs download from the Climate Data Store.                      |
 | `do_postproc`        | `bool`              | If **`True`**, runs postprocessing with **CDO**.                                   |
 | `do_align`           | `bool`              | If **`True`**, aligns monthly time axes for **Xarray** compatibility.              |

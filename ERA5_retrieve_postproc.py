@@ -53,6 +53,7 @@ def main():
         area = config['area']
         n_years = config['n_years']
         download_request = config['download_request']
+        parallel_requests = config['parallel_requests']
         do_retrieve = config['do_retrieve']
         do_postproc = config['do_postproc']
         do_align = config['do_align']
@@ -104,7 +105,7 @@ def main():
             # retrieve block
             if do_retrieve:
 
-                # loop on the years create the parallel process
+                # loop on the years, one process for each request
                 processes = []
                 yearlist = [years[i:i + n_years] for i in range(0, len(years), n_years)]
                 for lyears in yearlist:
@@ -114,9 +115,18 @@ def main():
                     p.start()
                     processes.append(p)
 
+                    # one request at a time: wait for its end, and do not send the next one if it failed
+                    if not parallel_requests:
+                        p.join()
+                        if p.exitcode != 0:
+                            break
+
                 # wait for all the processes to end
                 for process in processes:
                     process.join()
+
+                if any(process.exitcode != 0 for process in processes):
+                    sys.exit('Retrieve failed, see the error above. Aborting...')
 
             #
             if do_postproc:

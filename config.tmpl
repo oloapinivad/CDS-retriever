@@ -23,6 +23,10 @@ n_years : 3    # Number of years for each download block
 
 download_request : 'yearly'    # Download yearly chunks or monthly chunks
 
+parallel_requests : False    # Send the requests of all the blocks together (True) or one at a time (False).
+                             # Keep False: since October 2026 ECMWF asks for sequential requests and may
+                             # suspend the accounts that send them in parallel.
+
 #### - control for the structure --- ###
 do_retrieve : True    # Retrieve data from CDS
 do_postproc : True    # Postproc data with CDO

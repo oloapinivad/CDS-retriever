@@ -55,6 +55,7 @@ def print_config(conf_dict):
     print(f"Area: {conf_dict['area']}")
     print(f"Number of years for each download block: {conf_dict['n_years']}")
     print(f"Download {conf_dict['download_request']} chunks")
+    print(f"Parallel requests: {conf_dict['parallel_requests']}")
     print('Actions:')
     if conf_dict['do_retrieve']:
         print('\t - Retrieving data')

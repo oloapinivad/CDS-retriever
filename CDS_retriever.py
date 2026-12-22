@@ -99,7 +99,8 @@ def year_retrieve(dataset, product_type, var, freq, years_list, grid, levelout, 
 
             retrieve_dict = {
                 'product_type': product_type,
-                'format': 'grib',
+                'data_format': 'grib',
+                'download_format': 'unarchived',
                 'variable': var,
                 'year': years_list,
                 'month': month,
