@@ -33,6 +33,7 @@ def ntime(filename):
     """Number of time steps in a file, None if CDO cannot read it"""
     from cdo import CDOException
     try:
-        return int(result(get_cdo().ntime(input=str(filename), options='-s')))
+        # As in the netCDF conversion, keep GRIB ensemble members on a separate axis.
+        return int(result(get_cdo().ntime(input=str(filename), options='-s --eccodes')))
     except (KeyError, IndexError, ValueError, CDOException):
         return None

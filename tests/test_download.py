@@ -234,3 +234,18 @@ def test_ntime_skips_cdo_warnings(monkeypatch):
 
     monkeypatch.setattr(cdo_utils, 'get_cdo', lambda: WarningCdo())
     assert cdo_utils.ntime('f.grib') == 12
+
+
+@pytest.mark.parametrize('steps, complete', [(2925, True), (2924, False)])
+def test_ensemble_year_counts_times_not_members(tmp_path, monkeypatch, steps, complete):
+    """Without ecCodes, CDO counts the ten ensemble members as separate time steps."""
+    from cds_retriever import cdo_utils
+
+    class EnsembleCdo:
+        def ntime(self, input, options):
+            return [str(steps if '--eccodes' in options.split() else 10 * steps)]
+
+    monkeypatch.setattr(cdo_utils, 'get_cdo', lambda: EnsembleCdo())
+    args = (tmp_path, 'ERA5', 'total_precipitation', '3hrs', 'full', 'sfc', 'global', '1940')
+    dl.year_file(*args).touch()
+    assert dl.is_year_complete(*args) is complete

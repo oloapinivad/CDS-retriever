@@ -96,7 +96,25 @@ def test_expected_steps_first_step_of_accumulated():
     assert expected_steps('1hr', 1950, MONTHS, 'ERA5-Land', '2m_temperature') == 365 * 24 - 1
     assert expected_steps('1hr', 1951, MONTHS, 'ERA5-Land', '2m_temperature') == 365 * 24
     assert expected_steps('1hr', 1940, MONTHS, 'ERA5', '2m_temperature') == 366 * 24
-    assert expected_steps('1hr', 1940, MONTHS, 'ERA5', tp) == 366 * 24 - 1
+
+
+@pytest.mark.parametrize('freq, january, yearly', [
+    ('1hr', 737, 8777),
+    ('3hrs', 245, 2925),
+    ('6hrs', 122, 1462),
+])
+def test_era5_accumulations_start_after_06_utc(freq, january, yearly):
+    tp = 'total_precipitation'
+    assert expected_steps(freq, 1940, MONTHS, 'ERA5', tp) == yearly
+    assert expected_steps(freq, '1940', ['01'], 'ERA5', [tp, 'snowfall']) == january
+
+
+def test_era5_accumulations_outside_first_january():
+    tp = 'total_precipitation'
+    assert expected_steps('1hr', 1940, ['02'], 'ERA5', tp) == 29 * 24
+    assert expected_steps('3hrs', 1941, MONTHS, 'ERA5', tp) == 365 * 8
+    assert expected_steps('daysum', 1940, MONTHS, 'ERA5', tp) == 366
+    assert expected_steps('mon', 1940, MONTHS, 'ERA5', tp) == 12
 
 
 def test_month_chunks():
